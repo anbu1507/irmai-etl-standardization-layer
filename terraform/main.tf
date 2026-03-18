@@ -18,15 +18,25 @@ resource "azurerm_service_plan" "plan" {
   sku_name            = "Y1"
 }
 
-# 4. Create Application Insights for monitoring
+# 4. Create Log Analytics Workspace (required for Application Insights)
+resource "azurerm_log_analytics_workspace" "workspace" {
+  name                = "log-irmai-standardization"
+  resource_group_name = data.azurerm_resource_group.existing.name
+  location            = data.azurerm_resource_group.existing.location
+  sku                 = "PerGB2018"
+  retention_in_days   = 30
+}
+
+# 5. Create Application Insights for monitoring
 resource "azurerm_application_insights" "insights" {
   name                = "appi-irmai-standardization"
   resource_group_name = data.azurerm_resource_group.existing.name
   location            = data.azurerm_resource_group.existing.location
+  workspace_id        = azurerm_log_analytics_workspace.workspace.id
   application_type    = "web"
 }
 
-# 5. Create the Function App
+# 6. Create the Function App
 resource "azurerm_linux_function_app" "standardization_engine" {
   name                = var.function_app_name
   resource_group_name = data.azurerm_resource_group.existing.name
@@ -58,7 +68,7 @@ resource "azurerm_linux_function_app" "standardization_engine" {
   }
 }
 
-# 6. Output the Managed Identity principal ID
+# 7. Output the Managed Identity principal ID
 output "function_app_identity_principal_id" {
   value = azurerm_linux_function_app.standardization_engine.identity[0].principal_id
 }
