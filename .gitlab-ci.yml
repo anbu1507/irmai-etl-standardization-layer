@@ -28,14 +28,17 @@ terraform_deploy:
 
 function_deploy:
   stage: deploy
-  image: mcr.microsoft.com/azure-cli
+  image: ubuntu:22.04
   dependencies:
     - terraform_deploy
   before_script:
+    - apt-get update && apt-get install -y curl gnupg lsb-release
+    - curl -sL https://aka.ms/InstallAzureCLIDeb | bash
+    - curl -fsSL https://deb.nodesource.com/setup_18.x | bash -
+    - apt-get install -y nodejs
+    - npm install -g azure-functions-core-tools@4 --unsafe-perm true
     - az login --service-principal -u $ARM_CLIENT_ID -p $ARM_CLIENT_SECRET --tenant $ARM_TENANT_ID
     - az account set --subscription $ARM_SUBSCRIPTION_ID
-    - apk add --no-cache nodejs npm
-    - npm install -g azure-functions-core-tools@4 --unsafe-perm true
   script:
     - cd src
     - func azure functionapp publish irmai-standardization-engine-v1 --python --build local
