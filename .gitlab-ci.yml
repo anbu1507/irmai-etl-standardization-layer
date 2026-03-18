@@ -28,18 +28,29 @@ terraform_deploy:
 
 function_deploy:
   stage: deploy
-  image: mcr.microsoft.com/azure-cli
+  image: ubuntu:22.04
   dependencies:
     - terraform_deploy
   before_script:
+    - apt-get update && apt-get install -y curl gnupg lsb-release libicu70 python3-pip
+    - curl -sL https://aka.ms/InstallAzureCLIDeb | bash
+    - curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+    - apt-get install -y nodejs
+    - npm install -g azure-functions-core-tools@4 --unsafe-perm true
     - az login --service-principal -u $ARM_CLIENT_ID -p $ARM_CLIENT_SECRET --tenant $ARM_TENANT_ID
     - az account set --subscription $ARM_SUBSCRIPTION_ID
   script:
     - cd src
-    - python3 -c "import zipfile, os; z = zipfile.ZipFile('/tmp/function.zip', 'w', zipfile.ZIP_DEFLATED); [z.write(os.path.join(r,f), os.path.join(r,f)) for r,d,files in os.walk('.') for f in files if '__pycache__' not in r and not f.endswith('.pyc')]; z.close()"
-    - az functionapp deployment source config-zip
-        --resource-group rg-irmai-uat-us-1
-        --name irmai-standardization-engine-v1
-        --src /tmp/function.zip
+    - |
+      OUTPUT=$(func azure functionapp publish irmai-standardization-engine-v1 --python --build local 2>&1) || {
+        if echo "$OUTPUT" | grep -q "sync triggers"; then
+          echo "WARNING: Trigger sync failed (known issue on Consumption plan). Restarting app to re-sync..."
+          az functionapp restart --name irmai-standardization-engine-v1 --resource-group rg-irmai-uat-us-1
+        else
+          echo "$OUTPUT"
+          exit 1
+        fi
+      }
+      echo "$OUTPUT"
   only:
     - master
