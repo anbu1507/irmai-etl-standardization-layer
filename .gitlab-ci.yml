@@ -32,12 +32,11 @@ function_deploy:
   dependencies:
     - terraform_deploy
   before_script:
-    - apk add --no-cache zip
     - az login --service-principal -u $ARM_CLIENT_ID -p $ARM_CLIENT_SECRET --tenant $ARM_TENANT_ID
     - az account set --subscription $ARM_SUBSCRIPTION_ID
   script:
     - cd src
-    - zip -r /tmp/function.zip . --exclude "*.pyc" --exclude "__pycache__/*"
+    - python3 -c "import zipfile, os; z = zipfile.ZipFile('/tmp/function.zip', 'w', zipfile.ZIP_DEFLATED); [z.write(os.path.join(r,f), os.path.join(r,f)) for r,d,files in os.walk('.') for f in files if '__pycache__' not in r and not f.endswith('.pyc')]; z.close()"
     - az functionapp deployment source config-zip
         --resource-group rg-irmai-uat-us-1
         --name irmai-standardization-engine-v1
