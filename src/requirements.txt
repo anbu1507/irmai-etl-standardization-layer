@@ -1,0 +1,6 @@
+azure-functions
+pandas
+numpy
+azure-storage-blob
+xlrd
+openpyxl
