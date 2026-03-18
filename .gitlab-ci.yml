@@ -4,6 +4,11 @@ stages:
 
 terraform_plan:
   stage: plan
+  image:
+    name: hashicorp/terraform:1.9
+    entrypoint: [""]
+  before_script:
+    - terraform --version
   script:
     - cd terraform
     - terraform init
@@ -13,6 +18,9 @@ terraform_plan:
 
 terraform_deploy:
   stage: deploy
+  image:
+    name: hashicorp/terraform:1.9
+    entrypoint: [""]
   script:
     - cd terraform
     - terraform init
@@ -22,10 +30,11 @@ terraform_deploy:
 
 function_deploy:
   stage: deploy
+  image: mcr.microsoft.com/azure-functions/python:4-python3.9
   dependencies:
     - terraform_deploy
   script:
     - cd src
-    - func azure functionapp publish irmai-standardization-engine-v1 --python
+    - func azure functionapp publish irmai-standardization-engine-v1 --python --build local
   only:
     - master
