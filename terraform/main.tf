@@ -9,16 +9,16 @@ data "azurerm_storage_account" "existing" {
   resource_group_name = data.azurerm_resource_group.existing.name
 }
 
-# 3. Create the Service Plan
+# 3. Create Linux B1 Service Plan (B1 Linux is allowed in this resource group)
 resource "azurerm_service_plan" "plan" {
-  name                = "sp-irmai-standardization"
+  name                = "sp-irmai-standardization-linux"
   resource_group_name = data.azurerm_resource_group.existing.name
   location            = data.azurerm_resource_group.existing.location
   os_type             = "Linux"
-  sku_name            = "Y1"
+  sku_name            = "B1"
 }
 
-# 4. Create Log Analytics Workspace (required for Application Insights)
+# 4. Create Log Analytics Workspace
 resource "azurerm_log_analytics_workspace" "workspace" {
   name                = "log-irmai-standardization"
   resource_group_name = data.azurerm_resource_group.existing.name
@@ -27,7 +27,7 @@ resource "azurerm_log_analytics_workspace" "workspace" {
   retention_in_days   = 30
 }
 
-# 5. Create Application Insights for monitoring
+# 5. Create Application Insights
 resource "azurerm_application_insights" "insights" {
   name                = "appi-irmai-standardization"
   resource_group_name = data.azurerm_resource_group.existing.name
@@ -59,11 +59,11 @@ resource "azurerm_linux_function_app" "standardization_engine" {
   }
 
   app_settings = {
-    "WEBSITE_RUN_FROM_PACKAGE"     = "1"
-    "FUNCTIONS_WORKER_RUNTIME"     = "python"
-    "AzureWebJobsStorage"          = data.azurerm_storage_account.existing.primary_connection_string
-    "MyStorageConn"                = data.azurerm_storage_account.existing.primary_connection_string
-    "APPINSIGHTS_INSTRUMENTATIONKEY" = azurerm_application_insights.insights.instrumentation_key
+    "WEBSITE_RUN_FROM_PACKAGE"              = "1"
+    "FUNCTIONS_WORKER_RUNTIME"              = "python"
+    "AzureWebJobsStorage"                   = data.azurerm_storage_account.existing.primary_connection_string
+    "MyStorageConn"                         = data.azurerm_storage_account.existing.primary_connection_string
+    "APPINSIGHTS_INSTRUMENTATIONKEY"        = azurerm_application_insights.insights.instrumentation_key
     "APPLICATIONINSIGHTS_CONNECTION_STRING" = azurerm_application_insights.insights.connection_string
   }
 }

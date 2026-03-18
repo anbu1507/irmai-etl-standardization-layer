@@ -3,7 +3,11 @@ variable "resource_group_name" {
 }
 
 variable "location" {
-  default = "Central US"
+  default = "East US"
+}
+
+variable "functions_resource_group_name" {
+  default = "rg-irmai-standardization-fn"
 }
 
 variable "storage_account_name" {
