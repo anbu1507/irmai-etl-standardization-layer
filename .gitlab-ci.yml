@@ -32,7 +32,7 @@ function_deploy:
   dependencies:
     - terraform_deploy
   before_script:
-    - apt-get update && apt-get install -y curl gnupg lsb-release
+    - apt-get update && apt-get install -y curl gnupg lsb-release libicu70
     - curl -sL https://aka.ms/InstallAzureCLIDeb | bash
     - curl -fsSL https://deb.nodesource.com/setup_18.x | bash -
     - apt-get install -y nodejs
