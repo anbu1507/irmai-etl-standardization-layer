@@ -1,32 +1,31 @@
 stages:
-  - validate
   - plan
   - deploy
 
 terraform_plan:
   stage: plan
   script:
-    - cd irmai-cloud-pipeline/terraform
+    - cd terraform
     - terraform init
     - terraform plan
   only:
-    - main
+    - master
 
 terraform_deploy:
   stage: deploy
   script:
-    - cd irmai-cloud-pipeline/terraform
+    - cd terraform
     - terraform init
     - terraform apply -auto-approve
   only:
-    - main
+    - master
 
 function_deploy:
   stage: deploy
   dependencies:
     - terraform_deploy
   script:
-    - cd irmai-cloud-pipeline/src
+    - cd src
     - func azure functionapp publish irmai-standardization-engine-v1 --python
   only:
-    - main
+    - master
