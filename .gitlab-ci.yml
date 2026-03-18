@@ -37,6 +37,7 @@ function_deploy:
     - curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
     - apt-get install -y nodejs
     - npm install -g azure-functions-core-tools@4 --unsafe-perm true
+    - apt-get install -y python3.11 python3.11-venv || true
     - az login --service-principal -u $ARM_CLIENT_ID -p $ARM_CLIENT_SECRET --tenant $ARM_TENANT_ID
     - az account set --subscription $ARM_SUBSCRIPTION_ID
   script:
