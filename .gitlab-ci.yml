@@ -28,12 +28,15 @@ terraform_deploy:
 
 function_deploy:
   stage: deploy
-  image: node:18
+  image: mcr.microsoft.com/azure-cli
   dependencies:
     - terraform_deploy
   before_script:
-    - npm install -g azure-functions-core-tools@4 --unsafe-perm true
-    - apt-get update && apt-get install -y python3 python3-pip
+    - az login --service-principal -u $ARM_CLIENT_ID -p $ARM_CLIENT_SECRET --tenant $ARM_TENANT_ID
+    - az account set --subscription $ARM_SUBSCRIPTION_ID
+    - curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > /etc/apt/trusted.gpg.d/microsoft.gpg
+    - echo "deb [arch=amd64] https://packages.microsoft.com/debian/12/prod bookworm main" > /etc/apt/sources.list.d/azure-functions-core-tools.list
+    - apt-get update && apt-get install -y azure-functions-core-tools-4
   script:
     - cd src
     - func azure functionapp publish irmai-standardization-engine-v1 --python --build local
